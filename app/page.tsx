@@ -1,6 +1,6 @@
 import Image from "next/image";
 import ContactForm from "@/components/ContactForm";
-import { Reveal, ScrollProgress, CursorGlow, Typewriter, Counter, Tilt, Nav, BackToTop } from "../components/FX";
+import { Reveal, ScrollProgress, CursorGlow, Typewriter, Counter, Tilt, Nav, BackToTop } from "@/components/FX";
 
 const nav = ["Home", "About", "Skills", "Projects", "Education", "Contact"];
 
@@ -147,13 +147,13 @@ export default function Home() {
       <CursorGlow />
       <BackToTop />
 
-      <header className="sticky top-0 z-50 flex flex-col items-center gap-2 border-b border-line bg-bg/80 px-3 py-2 backdrop-blur-xl sm:flex-row sm:justify-between sm:gap-4 sm:px-6 sm:py-3">
-        <a href="#home" className="hidden font-mono text-sm font-bold text-gradient sm:block">&lt;Saleem Ishfaq /&gt;</a>
+      <header className="sticky top-0 z-50 flex items-center justify-between gap-4 border-b border-line bg-bg/80 px-4 py-2.5 backdrop-blur-xl sm:px-6 sm:py-3">
+        <a href="#home" className="font-mono text-base font-bold text-gradient">&lt;saleem /&gt;</a>
         <Nav items={nav} />
-        <a href="#contact" className={`${btnPrimary} ${btnSm} whitespace-nowrap`}>Let&apos;s Connect</a>
+        <a href="#contact" className={`${btnPrimary} ${btnSm} hidden whitespace-nowrap md:inline-flex`}>Let&apos;s Connect</a>
       </header>
 
-      <main>
+      <main className="overflow-x-clip">
         {/* HERO */}
         <section id="home" className={`${container} grid min-h-[88vh] items-center gap-12 !pt-16 sm:!pt-20 md:grid-cols-[1.3fr_1fr]`}>
           <div>
