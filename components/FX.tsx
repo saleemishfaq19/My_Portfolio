@@ -176,6 +176,9 @@ export function Tilt({ children, className = "" }: { children: ReactNode; classN
 /* ---------- Nav with active-section highlight ---------- */
 export function Nav({ items }: { items: string[] }) {
   const [active, setActive] = useState(items[0].toLowerCase());
+  const [open, setOpen] = useState(false);
+
+  // highlight the section currently in view
   useEffect(() => {
     const io = new IntersectionObserver(
       (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
@@ -187,22 +190,106 @@ export function Nav({ items }: { items: string[] }) {
     });
     return () => io.disconnect();
   }, [items]);
+
+  // lock page scroll while the mobile menu is open, close on Esc / desktop resize
+  useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : "";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const mq = window.matchMedia("(min-width: 768px)");
+    const onMq = () => mq.matches && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    mq.addEventListener("change", onMq);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
+      mq.removeEventListener("change", onMq);
+    };
+  }, [open]);
+
+  const bar = "absolute left-0 h-[2px] w-5 rounded bg-white transition-all duration-300";
+
   return (
-    <nav className="flex w-full min-w-0 max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-card/60 p-1 backdrop-blur sm:w-auto">
-      {items.map((n) => (
+    <>
+      {/* Desktop pill nav */}
+      <nav className="hidden gap-1 rounded-full border border-line bg-card/60 p-1 backdrop-blur md:flex">
+        {items.map((n) => (
+          <a
+            key={n}
+            href={`#${n.toLowerCase()}`}
+            className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm transition duration-300 ${
+              active === n.toLowerCase()
+                ? "bg-brand text-white shadow-glow"
+                : "text-muted hover:bg-white/10 hover:text-white"
+            }`}
+          >
+            {n}
+          </a>
+        ))}
+      </nav>
+
+      {/* Mobile hamburger */}
+      <button
+        type="button"
+        aria-label={open ? "Close menu" : "Open menu"}
+        aria-expanded={open}
+        aria-controls="mobile-menu"
+        onClick={() => setOpen((o) => !o)}
+        className="relative grid h-10 w-10 place-items-center rounded-xl border border-line bg-card/70 transition active:scale-95 md:hidden"
+      >
+        <span className="relative block h-5 w-5">
+          <span className={`${bar} ${open ? "top-[9px] rotate-45" : "top-[3px]"}`} />
+          <span className={`${bar} top-[9px] ${open ? "opacity-0" : "opacity-100"}`} />
+          <span className={`${bar} ${open ? "top-[9px] -rotate-45" : "top-[15px]"}`} />
+        </span>
+      </button>
+
+      {/* Mobile menu: backdrop + sliding panel */}
+      <div
+        onClick={() => setOpen(false)}
+        className={`absolute inset-x-0 top-full h-[100dvh] bg-black/60 backdrop-blur-sm transition-opacity duration-300 md:hidden ${
+          open ? "opacity-100" : "pointer-events-none opacity-0"
+        }`}
+        aria-hidden
+      />
+      <div
+        id="mobile-menu"
+        className={`absolute inset-x-3 top-full mt-2 max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-2xl border border-line bg-card/95 p-3 shadow-glow backdrop-blur-xl transition-all duration-300 md:hidden ${
+          open ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-3 opacity-0"
+        }`}
+      >
+        <ul className="flex flex-col gap-1">
+          {items.map((n, i) => {
+            const on = active === n.toLowerCase();
+            return (
+              <li
+                key={n}
+                style={{ transitionDelay: open ? `${60 + i * 45}ms` : "0ms" }}
+                className={`transition-all duration-300 ${open ? "translate-x-0 opacity-100" : "-translate-x-4 opacity-0"}`}
+              >
+                <a
+                  href={`#${n.toLowerCase()}`}
+                  onClick={() => setOpen(false)}
+                  className={`flex min-h-12 items-center gap-3 rounded-xl px-4 text-base font-medium transition active:scale-[.98] ${
+                    on ? "bg-brand/20 text-white" : "text-slate-300 hover:bg-white/5"
+                  }`}
+                >
+                  <span className="font-mono text-[11px] text-accent-cyan">0{i + 1}</span>
+                  <span className="flex-1">{n}</span>
+                  {on && <span className="h-2 w-2 rounded-full bg-accent-green" />}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
         <a
-          key={n}
-          href={`#${n.toLowerCase()}`}
-          className={`whitespace-nowrap rounded-full px-3 py-1.5 text-xs transition duration-300 sm:px-3.5 sm:text-sm ${
-            active === n.toLowerCase()
-              ? "bg-brand text-white shadow-glow"
-              : "text-muted hover:bg-white/10 hover:text-white"
-          }`}
+          href="#contact"
+          onClick={() => setOpen(false)}
+          className="mt-3 flex min-h-12 items-center justify-center rounded-xl bg-brand font-semibold text-white transition active:scale-[.98]"
         >
-          {n}
+          Let&apos;s Connect →
         </a>
-      ))}
-    </nav>
+      </div>
+    </>
   );
 }
 
